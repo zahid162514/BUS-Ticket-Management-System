@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RouteCraft Transit Desk</title>
+  <meta name="description" content="A polished browser-based bus reservation dashboard with live seat booking and data import/export.">
+  <link rel="icon" type="image/svg+xml" href="assets/routecraft-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header panel">
+      <div class="brand-cluster">
+        <img class="brand-mark" src="assets/routecraft-mark.svg" alt="RouteCraft logo">
+        <div class="brand-copy">
+          <p class="eyebrow">Transit Operations Dashboard</p>
+          <h1>RouteCraft Transit Desk</h1>
+          <p class="brand-subtitle">
+            Browser-based reservation cockpit for fast route scanning, seat assignment, and manifest control.
+          </p>
+        </div>
+      </div>
+
+      <section class="focus-strip" aria-label="Current route focus">
+        <p class="focus-kicker">Current Route Focus</p>
+        <div id="focusTitle" class="focus-title">Selecting route...</div>
+        <p id="focusMeta" class="focus-meta">Choose a route card to activate the booking studio.</p>
+        <div class="focus-stats" id="focusStats"></div>
+      </section>
+
+      <div class="actions-wrap" aria-label="Primary actions">
+        <div class="action-group action-group-primary">
+          <span class="action-group-label">Primary</span>
+          <button class="toolbar-button toolbar-button-primary" id="saveSnapshotButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h8V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Save Snapshot</span>
+          </button>
+        </div>
+        <div class="action-group">
+          <span class="action-group-label">Data</span>
+          <div class="action-button-row">
+            <button class="toolbar-button" id="importButton" type="button" aria-label="Import reservation snapshot from JSON or text file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M8 14l4-4 4 4M5 6h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Import Data</span>
+            </button>
+            <button class="toolbar-button" id="exportButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 18h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Export JSON</span>
+            </button>
+          </div>
+          <p class="action-hint">Accepts <code>.json</code> and renamed <code>.txt</code> snapshots.</p>
+        </div>
+        <div class="action-group action-group-danger">
+          <span class="action-group-label">Danger</span>
+          <button class="toolbar-button toolbar-button-danger" id="resetButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Reset Board</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="metrics-grid" id="metricsGrid" aria-label="System metrics"></section>
+
+    <main class="workspace-grid">
+      <section class="panel route-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Routes</p>
+            <h2>Departure Board</h2>
+          </div>
+          <p class="panel-note">Choose a route first. The selected route drives the entire booking studio.</p>
+        </div>
+        <div class="route-list" id="routeList"></div>
+      </section>
+
+      <section class="panel booking-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Booking Studio</p>
+            <h2>Reserve a Seat</h2>
+          </div>
+          <p class="panel-note">Follow the flow: select a route, pick an open seat, enter passenger details, and book.</p>
+        </div>
+
+        <ol class="workflow-steps" aria-label="Booking flow">
+          <li class="workflow-step">Choose route</li>
+          <li class="workflow-step">Select seat</li>
+          <li class="workflow-step">Enter passenger</li>
+          <li class="workflow-step">Book ticket</li>
+        </ol>
+
+        <div class="route-summary" id="routeSummary"></div>
+
+        <div class="booking-layout">
+          <div class="form-card">
+            <div class="selection-status">
+              <div>
+                <p class="selection-kicker">Selected Seat</p>
+                <strong id="selectedSeatLabel" class="selection-seat">No seat selected</strong>
+              </div>
+              <p id="selectionHint" class="selection-hint">Select an open seat in the coach layout to unlock booking.</p>
+            </div>
+
+            <form id="bookingForm" class="booking-form" novalidate>
+              <label class="field" for="nameInput">
+                <span class="field-label">Passenger Name</span>
+                <input id="nameInput" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Enter passenger name" required>
+                <span class="field-message" id="nameMessage">Appears in the manifest and exported reservation snapshots.</span>
+              </label>
+
+              <label class="field" for="phoneInput">
+                <span class="field-label">Phone Number</span>
+                <input id="phoneInput" name="phone" type="text" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Enter phone number" required>
+                <span class="field-message" id="phoneMessage">Accepted characters: numbers, spaces, plus, dashes, and parentheses.</span>
+              </label>
+
+              <div class="seat-readiness" aria-live="polite">
+                <span class="field-label">Seat Readiness</span>
+                <span class="field-message" id="seatMessage">Pick an open seat to enable booking.</span>
+              </div>
+
+              <div class="form-actions">
+                <button class="primary-button" id="bookTicketButton" type="submit" disabled aria-disabled="true">Book Ticket</button>
+                <button class="secondary-button" id="clearSelectionButton" type="button">Clear Selection</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="seat-card">
+            <div class="seat-header">
+              <div>
+                <p class="panel-kicker">Seat Map</p>
+                <h3>Coach Layout</h3>
+              </div>
+              <div class="seat-legend" aria-label="Seat legend">
+                <span><i class="legend-swatch legend-open"></i> Open</span>
+                <span><i class="legend-swatch legend-booked"></i> Booked</span>
+                <span><i class="legend-swatch legend-selected"></i> Selected</span>
+              </div>
+            </div>
+            <p class="seat-support">Booked seats are locked. Open seats can be selected by keyboard or touch.</p>
+            <div class="coach-shell">
+              <div class="driver-bay">
+                <span class="driver-wheel" aria-hidden="true"></span>
+                <span class="driver-label">Front Cabin</span>
+              </div>
+              <div class="seat-map" id="seatMap" aria-label="Seat map"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel manifest-panel">
+      <div class="panel-header manifest-header">
+        <div>
+          <p class="panel-kicker">Manifest</p>
+          <h2>Active Bookings</h2>
+        </div>
+        <div class="manifest-tools">
+          <label class="search-field" for="bookingSearchInput">
+            <span class="search-label">Search bookings</span>
+            <input id="bookingSearchInput" type="search" placeholder="Search passenger, route, seat, or bus">
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="manifest-table">
+          <thead>
+            <tr>
+              <th>Passenger</th>
+              <th>Bus</th>
+              <th>Seat</th>
+              <th>Route</th>
+              <th>Phone</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bookingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <section class="panel activity-panel">
+        <div class="panel-header compact-header">
+          <div>
+            <p class="panel-kicker">Activity</p>
+            <h2>Recent Events</h2>
+          </div>
+          <p class="panel-note">Operational actions are logged in chronological order.</p>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </section>
+
+      <section class="panel data-panel">
+        <div class="panel-header compact-header">
+          <div>
+            <p class="panel-kicker">Compatibility</p>
+            <h2>Storage Notes</h2>
+          </div>
+          <p class="panel-note">Useful technical context without taking over the workspace.</p>
+        </div>
+        <div class="compatibility-card">
+          <p class="compatibility-copy">
+            RouteCraft preserves the original browser-only architecture, local autosave, and the same top-level
+            <code>buses</code> and <code>passengers</code> JSON structure used by the Python project.
+          </p>
+          <div class="mini-stats" id="dataHints"></div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <input id="importInput" type="file" accept=".json,.txt,application/json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>

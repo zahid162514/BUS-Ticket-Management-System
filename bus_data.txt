@@ -1,0 +1,110 @@
+{
+  "buses": [
+    {
+      "bus_id": "B001",
+      "arrival": "9:00 AM",
+      "departure": "6:00 PM",
+      "source": "Delhi",
+      "destination": "Mumbai",
+      "fare": 500,
+      "seats": [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "booked_seats": []
+    },
+    {
+      "bus_id": "B002",
+      "arrival": "2:00 PM",
+      "departure": "11:00 PM",
+      "source": "Delhi",
+      "destination": "Bangalore",
+      "fare": 600,
+      "seats": [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "booked_seats": []
+    },
+    {
+      "bus_id": "B003",
+      "arrival": "8:00 PM",
+      "departure": "6:00 AM",
+      "source": "Mumbai",
+      "destination": "Chennai",
+      "fare": 700,
+      "seats": [
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "booked_seats": []
+    }
+  ],
+  "passengers": []
+}
